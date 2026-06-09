@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentERP — Marketing Tizimi</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#1A9F5A;--g2:#16874C;--g3:#E8F7EF;--g4:#D0F0E0;
+  --bg:#F0F2F5;--white:#FFFFFF;--text:#1A1D2E;--text2:#8A8FA8;
+  --border:#E8EAF0;--shadow:0 2px 12px rgba(0,0,0,.07);
+  --shadow2:0 4px 24px rgba(0,0,0,.1);--radius:16px;--sidebar:72px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ====== LOGIN ====== */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#E8F7EF 0%,#F0F2F5 50%,#E8F0F7 100%)}
+.login-box{width:440px;background:var(--white);border-radius:24px;padding:44px;box-shadow:var(--shadow2)}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo-icon{width:56px;height:56px;background:var(--g);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 14px}
+.login-logo h1{font-size:26px;font-weight:800;color:var(--text)}
+.login-logo p{color:var(--text2);font-size:14px;margin-top:4px}
+.ltabs{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:28px}
+.ltab{flex:1;padding:10px;border-radius:9px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:13px;font-weight:600;transition:all .2s}
+.ltab.active{background:var(--white);color:var(--text);box-shadow:var(--shadow)}
+.lform{display:none}.lform.active{display:block}
+.lavatar{width:60px;height:60px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.lform-title{text-align:center;font-size:16px;font-weight:700;margin-bottom:4px}
+.lform-sub{text-align:center;font-size:12px;color:var(--text2);margin-bottom:24px}
+.fl{font-size:12px;color:var(--text2);margin-bottom:6px;display:block;font-weight:600}
+.fi{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--g)}
+.fg{margin-bottom:16px}
+.lbtn{width:100%;padding:14px;border-radius:12px;border:none;cursor:pointer;font-size:14px;font-weight:700;transition:all .2s;margin-top:4px}
+.lbtn:hover{opacity:.9;transform:translateY(-1px)}
+.lerr{background:#FFF0F0;border:1.5px solid #FFCDD2;border-radius:10px;padding:10px 14px;font-size:13px;color:#D32F2F;margin-bottom:14px;display:none}
+.hint{text-align:center;margin-top:14px;font-size:11px;color:var(--text2)}
+
+/* ====== APP ====== */
+#app{display:none}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--white);border-right:1.5px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:20px 0;position:fixed;top:0;left:0;height:100vh;z-index:100;box-shadow:2px 0 12px rgba(0,0,0,.04)}
+.s-logo{width:44px;height:44px;background:var(--g);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:28px;cursor:pointer}
+.s-nav{flex:1;display:flex;flex-direction:column;gap:6px;width:100%;padding:0 12px}
+.s-item{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:all .2s;position:relative;border:none;background:transparent}
+.s-item:hover{background:var(--g3)}
+.s-item.active{background:var(--g);box-shadow:0 4px 14px rgba(26,159,90,.35)}
+.s-item .tooltip{position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);background:var(--text);color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s;z-index:200}
+.s-item:hover .tooltip{opacity:1}
+.s-badge{position:absolute;top:6px;right:6px;width:8px;height:8px;background:#FF5C5C;border-radius:50%;border:2px solid var(--white)}
+.s-bottom{padding:0 12px;margin-bottom:4px;display:flex;flex-direction:column;gap:6px}
+.s-avatar{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s}
+.s-avatar:hover{transform:scale(1.05)}
+
+/* TOPBAR */
+.topwrap{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column}
+.topbar{background:var(--white);border-bottom:1.5px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:20px}
+.top-nav a{color:var(--text2);text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;transition:all .2s;cursor:pointer}
+.top-nav a:hover{color:var(--text);background:var(--bg)}
+.top-nav a.active{color:var(--g);background:var(--g3)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.t-btn{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .2s}
+.t-btn:hover{background:var(--bg)}
+.t-notif{position:relative}
+.t-notif .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:#FF5C5C;border-radius:50%;border:2px solid var(--white)}
+.t-user{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 12px;border-radius:10px;transition:background .2s}
+.t-user:hover{background:var(--bg)}
+.t-uname{font-size:13px;font-weight:700}
+.t-urole{font-size:11px;color:var(--text2)}
+
+/* CONTENT */
+.content{padding:28px 32px;flex:1}
+.page{display:none}.page.active{display:block}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.card-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+.card-title-sub{font-size:12px;color:var(--text2);font-weight:400}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.kpi{background:var(--white);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;transition:transform .2s,box-shadow .2s}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow2)}
+.kpi-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:4px}
+.kpi-label{font-size:12px;color:var(--text2);font-weight:600}
+.kpi-value{font-size:26px;font-weight:800;color:var(--text)}
+.kpi-change{font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px}
+.kpi-change .chip{padding:2px 8px;border-radius:20px;font-size:11px}
+.up{color:#1A9F5A}.up .chip{background:var(--g3);color:var(--g)}
+.dn{color:#D32F2F}.dn .chip{background:#FFF0F0;color:#D32F2F}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:18px}
+.g13{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-bottom:18px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;padding:9px 14px;border-bottom:1.5px solid var(--border);text-align:left;font-weight:600}
+td{padding:13px 14px;font-size:13px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FAFBFC}
+
+/* BADGE */
+.badge{display:inline-block;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700}
+.bs{background:var(--g3);color:var(--g)}
+.bw{background:#FFF8E8;color:#B8860B}
+.bd{background:#FFF0F0;color:#D32F2F}
+.bp{background:#EEF2FF;color:#5C6AC4}
+.b2{background:#F3E8FF;color:#7C3AED}
+
+/* PROGRESS */
+.pbar{background:var(--bg);border-radius:20px;height:7px;overflow:hidden}
+.pfill{height:100%;border-radius:20px;transition:width .7s}
+
+/* CHART BARS — rounded */
+.chart-wrap{display:flex;align-items:flex-end;gap:10px;height:140px;padding-bottom:2px}
+.cbar-g{flex:1;display:flex;gap:5px;align-items:flex-end}
+.cbar{flex:1;border-radius:8px 8px 0 0;cursor:pointer;transition:opacity .2s;min-height:8px}
+.cbar:hover{opacity:.75}
+.clabels{display:flex;gap:10px;margin-top:8px}
+.clabel{flex:1;text-align:center;font-size:11px;color:var(--text2)}
+
+/* MINI STAT */
+.mstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.mstat{background:var(--white);border-radius:14px;padding:16px;box-shadow:var(--shadow);text-align:center}
+.mstat-v{font-size:24px;font-weight:800}
+.mstat-l{font-size:11px;color:var(--text2);margin-top:3px;font-weight:500}
+
+/* PIPELINE */
+.pipeline{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.pcol{background:var(--bg);border-radius:14px;padding:14px}
+.pcol-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.pcard{background:var(--white);border-radius:10px;padding:13px;margin-bottom:9px;box-shadow:var(--shadow);cursor:pointer;transition:all .2s;border-left:3px solid transparent}
+.pcard:hover{transform:translateX(2px);border-left-color:var(--g)}
+
+/* EMPLOYEE */
+.emp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.emp-card{background:var(--white);border-radius:14px;padding:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;transition:all .2s;cursor:pointer}
+.emp-card:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.emp-av{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex-shrink:0}
+
+/* TIMELINE */
+.tl{position:relative;padding-left:22px}
+.tl::before{content:'';position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--border);border-radius:2px}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-dot{position:absolute;left:-22px;top:3px;width:12px;height:12px;border-radius:50%;border:2px solid var(--white)}
+.tl-text{font-size:13px;font-weight:600;color:var(--text)}
+.tl-time{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* TASK */
+.tsk{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.tsk:last-child{border-bottom:none}
+.tsk-chk{width:19px;height:19px;border-radius:6px;border:2px solid var(--border);cursor:pointer;flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.tsk-chk.done{background:var(--g);border-color:var(--g)}
+.tsk-txt{flex:1;font-size:13px;font-weight:500}
+.tsk-txt.done{text-decoration:line-through;color:var(--text2)}
+
+/* RATE BARS */
+.rbar-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.rbar-lbl{width:110px;font-size:12px;color:var(--text2);font-weight:600}
+.rbar-track{flex:1;background:var(--bg);border-radius:20px;height:8px;overflow:hidden}
+.rbar-fill{height:100%;border-radius:20px;transition:width .7s}
+.rbar-val{width:48px;font-size:12px;font-weight:700;text-align:right}
+
+/* WEEK CHART */
+.wchart{display:flex;align-items:flex-end;gap:6px;height:80px}
+.wbar-g{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wbar{width:100%;border-radius:6px 6px 0 0;transition:opacity .2s;cursor:pointer}
+.wbar:hover{opacity:.75}
+.wbar-l{font-size:10px;color:var(--text2);text-align:center}
+
+/* BUTTONS */
+.btn{padding:9px 18px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:700;transition:all .2s}
+.btn-g{background:var(--g);color:#fff}.btn-g:hover{background:var(--g2)}
+.btn-out{background:transparent;color:var(--text2);border:1.5px solid var(--border)}.btn-out:hover{background:var(--bg);color:var(--text)}
+.btn-sm{padding:6px 13px;font-size:12px}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:20px}
+.tab{flex:1;padding:9px;border-radius:9px;border:none;background:transparent;color:var(--text2);cursor:pointer;font-size:13px;font-weight:600;transition:all .2s}
+.tab.active{background:var(--white);color:var(--text);box-shadow:var(--shadow)}
+
+/* MODAL */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:300;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(4px)}
+.moverlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--white);border-radius:20px;padding:28px;width:480px;max-width:95vw;transform:scale(.95);transition:transform .2s;box-shadow:0 24px 60px rgba(0,0,0,.15)}
+.moverlay.open .modal{transform:scale(1)}
+.mtitle{font-size:16px;font-weight:800;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center}
+.mclose{cursor:pointer;color:var(--text2);font-size:20px;background:var(--bg);border:none;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+
+/* CLIENT */
+.cl-header{background:linear-gradient(135deg,var(--g) 0%,var(--g2) 100%);border-radius:var(--radius);padding:28px;margin-bottom:20px;color:#fff;display:flex;align-items:center;gap:20px}
+.cl-logo-box{width:60px;height:60px;border-radius:16px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:28px}
+.cl-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.ckpi{background:var(--white);border-radius:14px;padding:16px;text-align:center;box-shadow:var(--shadow)}
+.ckpi-v{font-size:22px;font-weight:800}
+.ckpi-l{font-size:11px;color:var(--text2);margin-top:4px;font-weight:500}
+
+/* FILE */
+.fitem{display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:all .2s;border:1.5px solid transparent}
+.fitem:hover{border-color:var(--g);background:var(--g3)}
+.ficon{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+
+/* ADS SPECIFIC */
+.mcard{background:var(--white);border-radius:14px;padding:18px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.mcard:hover{transform:translateY(-3px);box-shadow:var(--shadow2)}
+.mcard-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:12px}
+.mcard-lbl{font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.mcard-val{font-size:24px;font-weight:800;color:var(--text)}
+.mcard-sub{font-size:11px;color:var(--text2);margin-top:3px}
+.metrics4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.dnav{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.dnav-btn{background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:8px 14px;color:var(--text);cursor:pointer;font-size:13px;font-weight:600;box-shadow:var(--shadow);transition:all .2s}
+.dnav-btn:hover{border-color:var(--g);color:var(--g)}
+.dnav-date{background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:8px 14px;color:var(--text);font-size:13px;font-weight:700;box-shadow:var(--shadow);cursor:pointer}
+
+/* ADS TABS */
+.atabs{display:flex;gap:6px;margin-bottom:20px}
+.atab{display:flex;align-items:center;gap:7px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--border);background:var(--white);color:var(--text2);cursor:pointer;font-size:13px;font-weight:600;transition:all .2s;box-shadow:var(--shadow)}
+.atab:hover{border-color:var(--g);color:var(--g)}
+.atab.active{background:var(--g);color:#fff;border-color:var(--g);box-shadow:0 4px 14px rgba(26,159,90,.3)}
+
+/* ig post card */
+.igp{display:flex;align-items:center;gap:12px;padding:13px;background:var(--bg);border-radius:12px;margin-bottom:8px;transition:all .2s;border:1.5px solid transparent}
+.igp:hover{border-color:var(--g);background:var(--g3)}
+.igp-thumb{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:var(--white)}
+.igp-stats{display:flex;gap:14px;margin-top:5px}
+.igp-stat{font-size:12px;color:var(--text2)}
+.igp-stat b{color:var(--text)}
+
+/* Logout */
+.logout-btn{width:44px;height:44px;border-radius:12px;background:var(--bg);border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s}
+.logout-btn:hover{background:#FFF0F0;border-color:#FFCDD2}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--text);color:#fff;padding:13px 22px;border-radius:14px;font-size:13px;font-weight:700;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:slideUp .3s}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">🚀</div>
+      <h1>AgentERP</h1>
+      <p>Marketing agentlik boshqaruv tizimi</p>
+    </div>
+    <div class="ltabs">
+      <button class="ltab active" onclick="switchLTab('agency')">🏢 Agentlik</button>
+      <button class="ltab" onclick="switchLTab('client')">🌿 Mijoz kabineti</button>
+    </div>
+    <div class="lform active" id="lf-agency">
+      <div class="lavatar" style="background:#EEF2FF">🏢</div>
+      <div class="lform-title">U-Mark Marketing</div>
+      <div class="lform-sub">Agentlik ichki boshqaruv tizimi</div>
+      <div class="lerr" id="err-agency">Login yoki parol noto'g'ri</div>
+      <div class="fg"><label class="fl">Login</label><input class="fi" id="au" placeholder="u-mark"></div>
+      <div class="fg"><label class="fl">Parol</label><input class="fi" type="password" id="ap" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin('agency')"></div>
+      <button class="lbtn" style="background:var(--g);color:#fff" onclick="doLogin('agency')">Kirish →</button>
+      <div class="hint">Login: <b>u-mark</b> · Parol: <b>umark2026</b></div>
+    </div>
+    <div class="lform" id="lf-client">
+      <div class="lavatar" style="background:#E8F7EF">🌿</div>
+      <div class="lform-title">Goodland</div>
+      <div class="lform-sub">Mijoz shaxsiy kabineti</div>
+      <div class="lerr" id="err-client">Login yoki parol noto'g'ri</div>
+      <div class="fg"><label class="fl">Login</label><input class="fi" id="cu" placeholder="goodland"></div>
+      <div class="fg"><label class="fl">Parol</label><input class="fi" type="password" id="cp" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin('client')"></div>
+      <button class="lbtn" style="background:var(--g);color:#fff" onclick="doLogin('client')">Kabinetga kirish →</button>
+      <div class="hint">Login: <b>goodland</b> · Parol: <b>good2026</b></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="s-logo" onclick="navigateTo(currentUser.role==='agency'?'dashboard':'cl-dashboard')">🚀</div>
+      <nav class="s-nav" id="s-nav"></nav>
+      <div class="s-bottom">
+        <button class="logout-btn" onclick="doLogout()" title="Chiqish">🚪</button>
+        <div class="s-avatar" id="s-av" onclick="showToast('Profil sozlamalari')"></div>
+      </div>
+    </aside>
+    <div class="topwrap">
+      <div id="back-bar" style="display:none;background:linear-gradient(90deg,var(--g),var(--g2));color:#fff;padding:10px 32px;align-items:center;gap:14px;font-size:13px;font-weight:600">
+        <span>👁 Mijoz kabineti ko'rish rejimi:</span><span id="back-client-name" style="font-weight:800;background:rgba(255,255,255,.2);padding:3px 12px;border-radius:20px"></span>
+        <span style="flex:1"></span>
+        <button onclick="backToAgency()" style="background:#fff;color:var(--g);border:none;border-radius:8px;padding:7px 16px;font-size:12px;font-weight:800;cursor:pointer">← Agentlikka qaytish</button>
+      </div>
+      <div class="topbar">
+        <div class="topbar-left">
+          <div style="font-size:15px;font-weight:800;color:var(--text)" id="top-title">Dashboard</div>
+          <nav class="top-nav" id="top-nav" style="display:flex;gap:2px"></nav>
+        </div>
+        <div class="topbar-right">
+          <button class="t-btn t-notif">🔔<div class="dot"></div></button>
+          <div class="t-user">
+            <div style="width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800" id="t-av"></div>
+            <div><div class="t-uname" id="t-name"></div><div class="t-urole" id="t-role"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="content" id="main-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="moverlay" id="moverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="mtitle"><span id="mtitle">Yangi qo'shish</span><button class="mclose" onclick="closeModal()">✕</button></div>
+    <div id="mbody"></div>
+  </div>
+</div>
+
+<script>
+// ===== AUTH =====
+const USERS={
+  'u-mark':{pass:'umark2026',role:'agency',name:'Umar',fullname:'Umar (Admin)',color:'#1A9F5A',bg:'#E8F7EF'},
+  'goodland':{pass:'good2026',role:'client',name:'G',fullname:'Goodland',color:'#5C6AC4',bg:'#EEF2FF'},
+};
+let currentUser=null;
+
+function switchLTab(t){
+  document.querySelectorAll('.ltab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.lform').forEach(x=>x.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('lf-'+t).classList.add('active');
+}
+function doLogin(type){
+  const u=document.getElementById(type==='agency'?'au':'cu').value.trim().toLowerCase();
+  const p=document.getElementById(type==='agency'?'ap':'cp').value;
+  const err=document.getElementById('err-'+type);
+  err.style.display='none';
+  if(USERS[u]&&USERS[u].pass===p&&USERS[u].role===type){
+    currentUser={...USERS[u],username:u};
+    launchApp();
+  }else{err.style.display='block'}
+}
+function doLogout(){
+  agencyUser=null;currentUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+}
+
+// ===== CLIENT SWITCH (Agency → Client view) =====
+let agencyUser=null;
+const clientProfiles={
+  'Goodland':{name:'G',fullname:'Goodland',color:'#5C6AC4',bg:'#EEF2FF',soha:'Savdo',xizmat:'Kontent marketing',summa:'$5,200/oy',mas:'Bobur Aliyev'},
+  'TechCorp':{name:'T',fullname:'TechCorp LLC',color:'#1A9F5A',bg:'#E8F7EF',soha:'IT',xizmat:'SMM + Kontent',summa:'$8,400/oy',mas:'Sherzod T.'},
+  'StartupHub':{name:'S',fullname:'StartupHub',color:'#E91E8C',bg:'#FCE4F5',soha:'Startup',xizmat:'Brend strategiya',summa:'$2,800/oy',mas:'Sherzod T.'},
+  'FoodChain':{name:'F',fullname:'FoodChain UZ',color:'#FFB830',bg:'#FFF8E8',soha:'Oziq-ovqat',xizmat:'Reklama',summa:'$3,600/oy',mas:'Bobur A.'},
+};
+function enterClientCabinet(cname){
+  const cp=clientProfiles[cname];if(!cp)return;
+  agencyUser={...currentUser};
+  currentUser={...cp,role:'client',username:cname.toLowerCase()};
+  // update topbar
+  document.getElementById('t-av').textContent=cp.name;
+  document.getElementById('t-av').style.background=cp.bg;
+  document.getElementById('t-av').style.color=cp.color;
+  document.getElementById('t-name').textContent=cp.fullname;
+  document.getElementById('t-role').textContent='Mijoz kabineti';
+  buildClientNav();
+  navigateTo('cl-dashboard');
+  // show back bar
+  document.getElementById('back-bar').style.display='flex';
+  document.getElementById('back-client-name').textContent=cp.fullname;
+}
+function backToAgency(){
+  currentUser={...agencyUser};agencyUser=null;
+  document.getElementById('t-av').textContent=currentUser.name[0];
+  document.getElementById('t-av').style.background=currentUser.bg;
+  document.getElementById('t-av').style.color=currentUser.color;
+  document.getElementById('t-name').textContent=currentUser.fullname;
+  document.getElementById('t-role').textContent='Admin';
+  buildAgencyNav();
+  navigateTo('clients-mgr');
+  document.getElementById('back-bar').style.display='none';
+}
+
+// ===== LAUNCH =====
+function launchApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  const av=document.getElementById('s-av');
+  av.textContent=currentUser.name[0];
+  av.style.background=currentUser.bg;
+  av.style.color=currentUser.color;
+  const tav=document.getElementById('t-av');
+  tav.textContent=currentUser.name[0];
+  tav.style.background=currentUser.bg;
+  tav.style.color=currentUser.color;
+  document.getElementById('t-name').textContent=currentUser.fullname;
+  document.getElementById('t-role').textContent=currentUser.role==='agency'?'Admin':'Mijoz';
+  if(currentUser.role==='agency'){buildAgencyNav();navigateTo('dashboard');}
+  else{buildClientNav();navigateTo('cl-dashboard');}
+}
+
+// ===== SIDEBARS =====
+const agencyNavItems=[
+  {page:'dashboard',icon:'📊',label:'Dashboard'},
+  {page:'marketing',icon:'📣',label:'Marketing',badge:true},
+  {page:'sales',icon:'💼',label:'Sotuv (CRM)'},
+  {page:'hr',icon:'👥',label:'HR Bo\'limi'},
+  {page:'finance',icon:'💰',label:'Moliya'},
+  {page:'tasks',icon:'✅',label:'Vazifalar',badge:true},
+  {page:'clients-mgr',icon:'🤝',label:'Mijozlar'},
+  {page:'reports',icon:'📈',label:'Hisobotlar'},
+  {page:'bajarilgan',icon:'🔬',label:'Bajarilgan Ishlar'},
+];
+const clientNavItems=[
+  {page:'cl-dashboard',icon:'🏠',label:'Umumiy holat'},
+  {page:'cl-projects',icon:'📋',label:'Loyihalar'},
+  {page:'cl-reports',icon:'📊',label:'Hisobotlar'},
+  {page:'cl-finance',icon:'💳',label:'Shartnoma'},
+  {page:'cl-files',icon:'📁',label:'Fayllar'},
+];
+function buildAgencyNav(){
+  document.getElementById('s-nav').innerHTML=agencyNavItems.map(i=>`
+    <button class="s-item" data-page="${i.page}" onclick="navigateTo('${i.page}')">
+      ${i.icon}${i.badge?'<div class="s-badge"></div>':''}
+      <div class="tooltip">${i.label}</div>
+    </button>`).join('');
+}
+function buildClientNav(){
+  document.getElementById('s-nav').innerHTML=clientNavItems.map(i=>`
+    <button class="s-item" data-page="${i.page}" onclick="navigateTo('${i.page}')">
+      ${i.icon}
+      <div class="tooltip">${i.label}</div>
+    </button>`).join('');
+}
+
+// ===== NAVIGATE =====
+const pageTitles={
+  dashboard:'Dashboard',marketing:'Marketing',sales:'Sotuv (CRM)',
+  hr:'HR Bo\'limi',finance:'Moliya',tasks:'Vazifalar',
+  'clients-mgr':'Mijozlar Bazasi',reports:'Hisobotlar',
+  'cl-dashboard':'Umumiy Holat','cl-projects':'Loyihalar',
+  'cl-reports':'Hisobotlar','cl-finance':'Shartnoma & To\'lov','cl-files':'Fayllar',
+  'bajarilgan':'Bajarilgan Ishlar',
+};
+function navigateTo(page){
+  document.querySelectorAll('.s-item').forEach(n=>n.classList.toggle('active',n.dataset.page===page));
+  document.getElementById('top-title').textContent=pageTitles[page]||page;
+  document.getElementById('main-content').innerHTML=getPage(page);
+}
+function getPage(p){return currentUser.role==='agency'?getAgencyPage(p):getClientPage(p);}
+
+// ===== DATA =====
+const campaigns=[
+  {name:'Summer Promo 2026',kanal:'Instagram/Meta',budget:'$2,800',ctr:'4.8%',status:'Faol'},
+  {name:'B2B LinkedIn Campaign',kanal:'LinkedIn',budget:'$1,200',ctr:'7.0%',status:'Faol'},
+  {name:'Email Retargeting',kanal:'Email',budget:'$400',ctr:'15.0%',status:'Faol'},
+  {name:'Google Ads Brand',kanal:'Google Ads',budget:'$2,000',ctr:'3.0%',status:'To\'xtatildi'},
+  {name:'Goodland SMM',kanal:'Instagram',budget:'$800',ctr:'5.2%',status:'Faol'},
+];
+const clients=[
+  {name:'TechCorp LLC',soha:'IT',xizmat:'SMM + Kontent',summa:'$8,400/oy',status:'Faol',mas:'Sherzod T.'},
+  {name:'Goodland',soha:'Savdo',xizmat:'Kontent marketing',summa:'$5,200/oy',status:'Faol',mas:'Bobur A.'},
+  {name:'StartupHub',soha:'Startup',xizmat:'Brend strategiya',summa:'$2,800/oy',status:'Faol',mas:'Sherzod T.'},
+  {name:'FoodChain UZ',soha:'Oziq-ovqat',xizmat:'Reklama',summa:'$3,600/oy',status:'Tugayapti',mas:'Bobur A.'},
+  {name:'MegaRetail',soha:'E-commerce',xizmat:'Kompleks',summa:'$12,000',status:'Muzokaralar',mas:'Sherzod T.'},
+];
+const employees=[
+  {name:'Bobur Aliyev',role:'Marketing Manager',dept:'Marketing',c:'#5C6AC4',bg:'#EEF2FF'},
+  {name:'Aziza Karimova',role:'Dizayner',dept:'Marketing',c:'#E91E8C',bg:'#FCE4F5'},
+  {name:'Jahongir Toshmatov',role:'Kontent Yaratuvchi',dept:'Marketing',c:'#5C6AC4',bg:'#EEF2FF'},
+  {name:'Sherzod Tursunov',role:'Sales Manager',dept:'Sotuv',c:'#B8860B',bg:'#FFF8E8'},
+  {name:'Nilufar Xasanova',role:'Sales Rep',dept:'Sotuv',c:'#B8860B',bg:'#FFF8E8'},
+  {name:'Malika Saidova',role:'HR Manager',dept:'HR',c:'#E91E8C',bg:'#FCE4F5'},
+  {name:'Dilnoza Rakhimova',role:'Bosh Hisobchi',dept:'Moliya',c:'#1A9F5A',bg:'#E8F7EF'},
+  {name:'Otabek Mirzayev',role:'Dev/IT',dept:'Texnik',c:'#1A9F5A',bg:'#E8F7EF'},
+  {name:'Kamola Yusupova',role:'Project Manager',dept:'Boshqaruv',c:'#5C6AC4',bg:'#EEF2FF'},
+];
+let tasks=[
+  {text:'TechCorp iyun kontent rejasi',status:'inprogress',dept:'Marketing',due:'10 Iyn',ass:'Bobur A.'},
+  {text:'GlobalBrand dizayn materiallari',status:'inprogress',dept:'Marketing',due:'12 Iyn',ass:'Aziza K.'},
+  {text:'MegaRetail muzokaralar uchrashuvi',status:'pending',dept:'Sotuv',due:'11 Iyn',ass:'Sherzod T.'},
+  {text:'SMM test topshirig\'ini baholash',status:'pending',dept:'HR',due:'13 Iyn',ass:'Malika S.'},
+  {text:'May oyi xarajat hisoboti',status:'done',dept:'Moliya',due:'05 Iyn',ass:'Dilnoza R.'},
+  {text:'Yangi xodim onboarding paketi',status:'pending',dept:'HR',due:'15 Iyn',ass:'Malika S.'},
+  {text:'Email kampaniya copy yozish',status:'inprogress',dept:'Marketing',due:'14 Iyn',ass:'Bobur A.'},
+  {text:'Iyun byudjeti tasdiqlash',status:'done',dept:'Moliya',due:'01 Iyn',ass:'Dilnoza R.'},
+  {text:'Goodland iyun hisoboti',status:'inprogress',dept:'Marketing',due:'09 Iyn',ass:'Bobur A.'},
+  {text:'FoodChain shartnoma yangilash',status:'pending',dept:'Sotuv',due:'20 Iyn',ass:'Sherzod T.'},
+];
+let taskFilter='all';
+
+const adsData={
+  facebook:{
+    '2026-06-09':{leads:14,cpl:8.5,ctr:3.2,hookRate:42,holdRate:28,leadRate:5.8,spend:119,impressions:18400,clicks:589},
+    '2026-06-08':{leads:11,cpl:9.1,ctr:2.9,hookRate:38,holdRate:24,leadRate:4.9,spend:100,impressions:15200,clicks:441},
+    '2026-06-07':{leads:17,cpl:7.8,ctr:3.6,hookRate:45,holdRate:31,leadRate:6.2,spend:133,impressions:21000,clicks:756},
+    '2026-06-06':{leads:9,cpl:10.2,ctr:2.4,hookRate:34,holdRate:21,leadRate:4.1,spend:92,impressions:12800,clicks:307},
+    '2026-06-05':{leads:21,cpl:6.9,ctr:4.1,hookRate:51,holdRate:36,leadRate:7.4,spend:145,impressions:24600,clicks:1009},
+    '2026-06-04':{leads:13,cpl:8.8,ctr:3.0,hookRate:40,holdRate:26,leadRate:5.4,spend:114,impressions:16800,clicks:504},
+    '2026-06-03':{leads:8,cpl:11.5,ctr:2.2,hookRate:31,holdRate:19,leadRate:3.8,spend:92,impressions:11200,clicks:246},
+  },
+  telegram:{
+    '2026-06-09':{leads:7,cpl:4.2,ctr:5.8,leadRate:8.4,spend:29,impressions:3200,clicks:186},
+    '2026-06-08':{leads:5,cpl:4.8,ctr:5.1,leadRate:7.2,spend:24,impressions:2800,clicks:143},
+    '2026-06-07':{leads:9,cpl:3.9,ctr:6.4,leadRate:9.1,spend:35,impressions:4100,clicks:262},
+    '2026-06-06':{leads:4,cpl:5.5,ctr:4.6,leadRate:6.5,spend:22,impressions:2200,clicks:101},
+    '2026-06-05':{leads:11,cpl:3.6,ctr:7.2,leadRate:10.2,spend:40,impressions:4800,clicks:346},
+    '2026-06-04':{leads:6,cpl:4.4,ctr:5.4,leadRate:7.8,spend:26,impressions:2900,clicks:157},
+    '2026-06-03':{leads:3,cpl:6.1,ctr:3.9,leadRate:5.6,spend:18,impressions:1800,clicks:70},
+  }
+};
+const igPosts=[
+  {date:'09 Iyn',type:'Reels',caption:'Yangi mahsulot taqdimoti 🚀',likes:842,comments:47,saves:124,reach:5400,shares:38},
+  {date:'07 Iyn',type:'Post',caption:'Mijozlar fikrlari — TechCorp',likes:521,comments:28,saves:89,reach:3200,shares:15},
+  {date:'06 Iyn',type:'Carousel',caption:'5 ta marketing sir…',likes:1204,comments:83,saves:312,reach:8900,shares:67},
+  {date:'04 Iyn',type:'Reels',caption:'30 kunda brand yasadik',likes:2180,comments:142,saves:498,reach:14200,shares:124},
+  {date:'02 Iyn',type:'Post',caption:'Iyun rejalarimiz haqida',likes:384,comments:19,saves:52,reach:2400,shares:8},
+];
+let mktTab='fb-ads',fbDate='2026-06-09',tgDate='2026-06-09';
+
+// ===== AGENCY PAGES =====
+function getAgencyPage(p){
+  switch(p){
+    case 'dashboard':return agDash();
+    case 'marketing':return agMkt();
+    case 'sales':return agSales();
+    case 'hr':return agHR();
+    case 'finance':return agFin();
+    case 'tasks':return agTasks();
+    case 'clients-mgr':return agClients();
+    case 'reports':return agReports();
+    case 'bajarilgan':return agBajarilgan();
+    default:return '';
+  }
+}
+
+function agDash(){
+  const today=new Date().toLocaleDateString('uz-UZ',{day:'numeric',month:'long',year:'numeric'});
+  return`
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px">
+    <div><div style="font-size:22px;font-weight:800">Xush kelibsiz, Umar 👋</div><div style="font-size:13px;color:var(--text2);margin-top:3px">${today} · Marketing agentlik boshqaruvi</div></div>
+    <button class="btn btn-g" onclick="openModal('vazifa')">+ Vazifa qo'shish</button>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-icon" style="background:#E8F7EF">💰</div><div class="kpi-label">Oylik daromad</div><div class="kpi-value">$48,250</div><div class="kpi-change up"><span class="chip">↑ 12.4%</span> o'tgan oyga</div></div>
+    <div class="kpi"><div class="kpi-icon" style="background:#EEF2FF">🤝</div><div class="kpi-label">Faol mijozlar</div><div class="kpi-value">24</div><div class="kpi-change up"><span class="chip">+3</span> bu oy yangi</div></div>
+    <div class="kpi"><div class="kpi-icon" style="background:#FFF8E8">✅</div><div class="kpi-label">Vazifalar bajarildi</div><div class="kpi-value">68%</div><div class="kpi-change dn"><span class="chip">↓ 5%</span> o'tgan hafta</div></div>
+    <div class="kpi"><div class="kpi-icon" style="background:#FCE4F5">👥</div><div class="kpi-label">Xodimlar</div><div class="kpi-value">18</div><div class="kpi-change up"><span class="chip">+2</span> yangi xodim</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Daromad & Xarajat <span class="card-title-sub">2026 yil</span></div>
+      <div class="chart-wrap">
+        ${[['Yan',60,45],['Fev',70,50],['Mar',55,40],['Apr',80,55],['May',75,48],['Iyn',90,60]].map(([l,a,b])=>`
+        <div class="cbar-g">
+          <div class="cbar" style="height:${a}%;background:var(--g);opacity:.85" title="Daromad"></div>
+          <div class="cbar" style="height:${b}%;background:#FFB830;opacity:.8" title="Xarajat"></div>
+        </div>`).join('')}
+      </div>
+      <div class="clabels">${['Yan','Fev','Mar','Apr','May','Iyn'].map(l=>`<div class="clabel">${l}</div>`).join('')}</div>
+      <div style="display:flex;gap:16px;margin-top:10px">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px"><div style="width:11px;height:11px;background:var(--g);border-radius:3px"></div><span style="color:var(--text2)">Daromad</span></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px"><div style="width:11px;height:11px;background:#FFB830;border-radius:3px"></div><span style="color:var(--text2)">Xarajat</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Sotuv holati <span class="card-title-sub">Pipeline</span></div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        ${[['Lead','8 ta · $12,400',40,'var(--text2)'],['Muzokaralar','5 ta · $28,000',65,'#FFB830'],['Taklif yuborildi','3 ta · $15,500',50,'var(--g)'],['Yutildi ✓','6 ta · $48,250',85,'#1A9F5A']].map(([l,v,w,c])=>`
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span style="font-weight:600">${l}</span><span style="color:var(--text2)">${v}</span></div>
+          <div class="pbar"><div class="pfill" style="width:${w}%;background:${c}"></div></div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Joriy Vazifalar <button class="btn btn-out btn-sm" onclick="navigateTo('tasks')">Barchasi →</button></div>
+      ${tasks.slice(0,5).map((t,i)=>`
+      <div class="tsk">
+        <div class="tsk-chk ${t.status==='done'?'done':''}" onclick="toggleTask(${i})">${t.status==='done'?'✓':''}</div>
+        <div style="flex:1"><div class="tsk-txt ${t.status==='done'?'done':''}">${t.text}</div><div style="font-size:11px;color:var(--text2);margin-top:3px">📅 ${t.due} · 👤 ${t.ass}</div></div>
+        <span class="badge ${t.status==='done'?'bs':t.status==='inprogress'?'bp':'bw'}" style="font-size:10px">${t.status==='done'?'✓':t.status==='inprogress'?'▶':'○'}</span>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">So'nggi faoliyat</div>
+      <div class="tl">
+        ${[['var(--g)','TechCorp bilan shartnoma imzolandi','Bugun, 14:30'],['#5C6AC4','Iyun marketing kampaniyasi boshlandi','Bugun, 11:00'],['#FFB830','Goodland iyun hisoboti yuborildi','Kecha, 16:00'],['#E91E8C','Aziza Karimova ishga olindi','Kecha, 09:00'],['#5C6AC4','GlobalBrand uchun taklif yuborildi','2 kun oldin']].map(([c,t,d])=>`
+        <div class="tl-item">
+          <div class="tl-dot" style="background:${c}"></div>
+          <div class="tl-text">${t}</div>
+          <div class="tl-time">${d}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Mijoz Kabinetlari <button class="btn btn-out btn-sm" onclick="navigateTo('clients-mgr')">Barchasi →</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${[['Goodland','🌿','#5C6AC4','#EEF2FF'],['TechCorp','💻','#1A9F5A','#E8F7EF'],['StartupHub','🚀','#E91E8C','#FCE4F5'],['FoodChain','🍔','#FFB830','#FFF8E8']].map(([n,ic,c,bg])=>`
+      <div onclick="navigateTo('clients-mgr')" style="display:flex;align-items:center;gap:10px;background:${bg};border-radius:12px;padding:10px 16px;cursor:pointer;transition:all .2s;border:2px solid transparent" onmouseover="this.style.borderColor='${c}'" onmouseout="this.style.borderColor='transparent'">
+        <div style="font-size:22px">${ic}</div>
+        <div><div style="font-size:13px;font-weight:700;color:${c}">${n}</div><div style="font-size:10px;color:var(--text2);margin-top:1px">Kabinetni ko'rish →</div></div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function agMkt(){
+  const fbD=adsData.facebook[fbDate]||adsData.facebook['2026-06-09'];
+  const tgD=adsData.telegram[tgDate]||adsData.telegram['2026-06-09'];
+  return`
+  <div class="atabs">
+    <button class="atab ${mktTab==='fb-ads'?'active':''}" onclick="setMktTab('fb-ads')">📘 Facebook Ads</button>
+    <button class="atab ${mktTab==='tg-ads'?'active':''}" onclick="setMktTab('tg-ads')">✈️ Telegram Ads</button>
+    <button class="atab ${mktTab==='ig-account'?'active':''}" onclick="setMktTab('ig-account')">📸 Instagram</button>
+    <button class="atab ${mktTab==='campaigns'?'active':''}" onclick="setMktTab('campaigns')">📣 Kampaniyalar</button>
+  </div>
+  ${mktTab==='fb-ads'?fbAds(fbD):''}
+  ${mktTab==='tg-ads'?tgAds(tgD):''}
+  ${mktTab==='ig-account'?igAccount():''}
+  ${mktTab==='campaigns'?campaignsTab():''}
+  `;
+}
+
+function fbAds(d){
+  return`
+  <div class="dnav">
+    <button class="dnav-btn" onclick="changeFbDate(1)">← Oldingi</button>
+    <input type="date" class="dnav-date" value="${fbDate}" onchange="fbDate=this.value;document.getElementById('main-content').innerHTML=agMkt()">
+    <button class="dnav-btn" onclick="changeFbDate(-1)">Keyingi →</button>
+    <span style="font-size:12px;color:var(--text2);margin-left:4px">📘 Facebook Ads · ${fbDate}</span>
+  </div>
+  <div class="metrics4">
+    <div class="mcard"><div class="mcard-icon" style="background:#E8F7EF">🎯</div><div class="mcard-lbl">Leads</div><div class="mcard-val" style="color:var(--g)">${d.leads}</div><div class="mcard-sub">Bugungi lead soni</div></div>
+    <div class="mcard"><div class="mcard-icon" style="background:#FFF8E8">💵</div><div class="mcard-lbl">CPL</div><div class="mcard-val">$${d.cpl}</div><div class="mcard-sub">Har bir lead narxi</div></div>
+    <div class="mcard"><div class="mcard-icon" style="background:#EEF2FF">👆</div><div class="mcard-lbl">CTR</div><div class="mcard-val" style="color:#5C6AC4">${d.ctr}%</div><div class="mcard-sub">Click-through rate</div></div>
+    <div class="mcard"><div class="mcard-icon" style="background:#FCE4F5">💸</div><div class="mcard-lbl">Sarflangan</div><div class="mcard-val">$${d.spend}</div><div class="mcard-sub">${d.impressions.toLocaleString()} ko'rish</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Video ko'rsatkichlari</div>
+      <div class="rbar-row"><div class="rbar-lbl">🎣 Hook Rate</div><div class="rbar-track"><div class="rbar-fill" style="width:${d.hookRate}%;background:var(--g)"></div></div><div class="rbar-val" style="color:var(--g)">${d.hookRate}%</div></div>
+      <div class="rbar-row"><div class="rbar-lbl">⏱ Hold Rate</div><div class="rbar-track"><div class="rbar-fill" style="width:${d.holdRate}%;background:#FFB830"></div></div><div class="rbar-val" style="color:#FFB830">${d.holdRate}%</div></div>
+      <div class="rbar-row"><div class="rbar-lbl">🎯 Lead Rate</div><div class="rbar-track"><div class="rbar-fill" style="width:${Math.min(d.leadRate*9,100)}%;background:#5C6AC4"></div></div><div class="rbar-val" style="color:#5C6AC4">${d.leadRate}%</div></div>
+      <div style="background:var(--bg);border-radius:10px;padding:12px;margin-top:10px;font-size:12px;line-height:1.7;color:var(--text2)">
+        🎣 <b style="color:var(--text)">Hook Rate</b> — 3 soniyada tomosha %<br>
+        ⏱ <b style="color:var(--text)">Hold Rate</b> — 25% gacha tomosha %<br>
+        🎯 <b style="color:var(--text)">Lead Rate</b> — ko'ruvchilardan lead %
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">7 kunlik lead dinamikasi</div>
+      <div class="wchart">
+        ${Object.entries(adsData.facebook).reverse().map(([d2,v])=>`
+        <div class="wbar-g">
+          <div class="wbar" style="height:${Math.round(v.leads/21*100)}%;background:${d2===fbDate?'var(--g)':'var(--g3)'};border:2px solid ${d2===fbDate?'var(--g)':'transparent'}" title="${v.leads} lead"></div>
+          <div class="wbar-l">${d2.slice(8)}</div>
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px">
+        <span>Jami: <b style="color:var(--g)">${Object.values(adsData.facebook).reduce((s,v)=>s+v.leads,0)} lead</b></span>
+        <span>O'rt. CPL: <b>$${(Object.values(adsData.facebook).reduce((s,v)=>s+v.cpl,0)/7).toFixed(1)}</b></span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Haftalik batafsil jadval</div>
+    <table>
+      <thead><tr><th>Sana</th><th>Leads</th><th>CPL</th><th>CTR</th><th>Hook %</th><th>Hold %</th><th>Lead Rate</th><th>Sarflangan</th><th>Impressions</th></tr></thead>
+      <tbody>${Object.entries(adsData.facebook).map(([d2,v])=>`
+        <tr style="${d2===fbDate?'background:#F0FBF5':''}">
+          <td style="font-weight:${d2===fbDate?700:400}">${d2} ${d2===fbDate?'<span class="badge bs" style="font-size:9px">bugun</span>':''}</td>
+          <td><b style="color:var(--g)">${v.leads}</b></td>
+          <td>$${v.cpl}</td><td>${v.ctr}%</td>
+          <td>${v.hookRate}%</td><td>${v.holdRate}%</td><td>${v.leadRate}%</td>
+          <td>$${v.spend}</td><td>${v.impressions.toLocaleString()}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function tgAds(d){
+  return`
+  <div class="dnav">
+    <button class="dnav-btn" onclick="changeTgDate(1)">← Oldingi</button>
+    <input type="date" class="dnav-date" value="${tgDate}" onchange="tgDate=this.value;document.getElementById('main-content').innerHTML=agMkt()">
+    <button class="dnav-btn" onclick="changeTgDate(-1)">Keyingi →</button>
+    <span style="font-size:12px;color:var(--text2);margin-left:4px">✈️ Telegram Ads · ${tgDate}</span>
+  </div>
+  <div class="metrics4">
+    <div class="mcard"><div class="mcard-icon" style="background:#E8F7EF">🎯</div><div class="mcard-lbl">Leads</div><div class="mcard-val" style="color:var(--g)">${d.leads}</div><div class="mcard-sub">Bugungi lead soni</div></div>
+    <div class="mcard"><div class="mcard-icon" style="background:#FFF8E8">💵</div><div class="mcard-lbl">CPL</div><div class="mcard-val">$${d.cpl}</div><div class="mcard-sub">Har bir lead narxi</div></div>
+    <div class="mcard"><div class="mcard-icon" style="background:#EEF2FF">👆</div><div class="mcard-lbl">CTR</div><div class="mcard-val" style="color:#5C6AC4">${d.ctr}%</div><div class="mcard-sub">Click-through rate</div></div>
+    <div class="mcard"><div class="mcard-icon" style="background:#FCE4F5">💸</div><div class="mcard-lbl">Sarflangan</div><div class="mcard-val">$${d.spend}</div><div class="mcard-sub">${d.impressions.toLocaleString()} ko'rish</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Kanal samaradorligi</div>
+      <div class="rbar-row"><div class="rbar-lbl">👆 CTR</div><div class="rbar-track"><div class="rbar-fill" style="width:${Math.min(d.ctr*10,100)}%;background:var(--g)"></div></div><div class="rbar-val" style="color:var(--g)">${d.ctr}%</div></div>
+      <div class="rbar-row"><div class="rbar-lbl">🎯 Lead Rate</div><div class="rbar-track"><div class="rbar-fill" style="width:${Math.min(d.leadRate*7,100)}%;background:#5C6AC4"></div></div><div class="rbar-val" style="color:#5C6AC4">${d.leadRate}%</div></div>
+      <div style="background:var(--bg);border-radius:10px;padding:14px;margin-top:12px">
+        <div style="font-size:12px;font-weight:700;margin-bottom:10px">📌 Telegram vs Facebook</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+          <div style="background:var(--white);border-radius:8px;padding:10px"><div style="color:var(--text2);margin-bottom:2px">TG CPL</div><div style="font-size:16px;font-weight:800;color:var(--g)">$${d.cpl}</div></div>
+          <div style="background:var(--white);border-radius:8px;padding:10px"><div style="color:var(--text2);margin-bottom:2px">FB CPL</div><div style="font-size:16px;font-weight:800;color:#FFB830">$${adsData.facebook[fbDate]?.cpl||8.5}</div></div>
+          <div style="background:var(--white);border-radius:8px;padding:10px"><div style="color:var(--text2);margin-bottom:2px">TG CTR</div><div style="font-size:16px;font-weight:800;color:#5C6AC4">${d.ctr}%</div></div>
+          <div style="background:var(--white);border-radius:8px;padding:10px"><div style="color:var(--text2);margin-bottom:2px">FB CTR</div><div style="font-size:16px;font-weight:800;color:#5C6AC4">${adsData.facebook[fbDate]?.ctr||3.2}%</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">7 kunlik lead dinamikasi</div>
+      <div class="wchart">
+        ${Object.entries(adsData.telegram).reverse().map(([d2,v])=>`
+        <div class="wbar-g">
+          <div class="wbar" style="height:${Math.round(v.leads/11*100)}%;background:${d2===tgDate?'#29B6F6':'#E8F4FD'};border:2px solid ${d2===tgDate?'#29B6F6':'transparent'}"></div>
+          <div class="wbar-l">${d2.slice(8)}</div>
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px">
+        <span>Jami: <b style="color:#29B6F6">${Object.values(adsData.telegram).reduce((s,v)=>s+v.leads,0)} lead</b></span>
+        <span>O'rt. CPL: <b>$${(Object.values(adsData.telegram).reduce((s,v)=>s+v.cpl,0)/7).toFixed(1)}</b></span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function igAccount(){
+  return`
+  <div class="metrics4">
+    <div class="mcard"><div class="mcard-icon" style="background:#FCE4F5">👥</div><div class="mcard-lbl">Obunachillar</div><div class="mcard-val" style="color:#E91E8C">12,480</div><div class="mcard-sub" style="color:var(--g)">↑ +1,240 bu oy</div></div>
+    <div class="mcard"><div class="mcard-icon" style="background:#E8F7EF">👁</div><div class="mcard-lbl">Reach</div><div class="mcard-val">48,200</div><div class="mcard-sub">Unikal ko'ruvchilar</div></div>
+    <div class="mcard"><div class="mcard-icon" style="background:#FFF8E8">❤️</div><div class="mcard-lbl">Jami Likes</div><div class="mcard-val">5,287</div><div class="mcard-sub">Barcha postlar</div></div>
+    <div class="mcard"><div class="mcard-icon" style="background:#EEF2FF">📊</div><div class="mcard-lbl">Eng. Rate</div><div class="mcard-val" style="color:#5C6AC4">6.8%</div><div class="mcard-sub">O'rtacha</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Post natijalari — Iyun 2026</div>
+      ${igPosts.map(p=>{
+        const er=((p.likes+p.comments*2+p.saves*3)/p.reach*100).toFixed(1);
+        return`<div class="igp">
+          <div class="igp-thumb" style="background:${p.type==='Reels'?'#FCE4F5':p.type==='Carousel'?'#EEF2FF':'#E8F7EF'}">${p.type==='Reels'?'🎬':p.type==='Carousel'?'🖼':'📸'}</div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:600">${p.caption}</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px">${p.date} · <span class="badge ${p.type==='Reels'?'b2':p.type==='Carousel'?'bp':'bs'}" style="font-size:10px">${p.type}</span></div>
+            <div class="igp-stats">
+              <div class="igp-stat">❤️ <b>${p.likes.toLocaleString()}</b></div>
+              <div class="igp-stat">💬 <b>${p.comments}</b></div>
+              <div class="igp-stat">🔖 <b>${p.saves}</b></div>
+              <div class="igp-stat">👁 <b>${p.reach.toLocaleString()}</b></div>
+            </div>
+          </div>
+          <span class="badge ${parseFloat(er)>6?'bs':parseFloat(er)>4?'bw':'bd'}">${er}%</span>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Kontent tur tahlili</div>
+      <div class="rbar-row"><div class="rbar-lbl">🎬 Reels</div><div class="rbar-track"><div class="rbar-fill" style="width:85%;background:#E91E8C"></div></div><div class="rbar-val" style="color:#E91E8C">9.8%</div></div>
+      <div class="rbar-row"><div class="rbar-lbl">🖼 Carousel</div><div class="rbar-track"><div class="rbar-fill" style="width:70%;background:#5C6AC4"></div></div><div class="rbar-val" style="color:#5C6AC4">7.4%</div></div>
+      <div class="rbar-row"><div class="rbar-lbl">📸 Post</div><div class="rbar-track"><div class="rbar-fill" style="width:45%;background:#FFB830"></div></div><div class="rbar-val" style="color:#FFB830">4.2%</div></div>
+      <div class="rbar-row"><div class="rbar-lbl">📱 Story</div><div class="rbar-track"><div class="rbar-fill" style="width:30%;background:var(--g)"></div></div><div class="rbar-val" style="color:var(--g)">3.1%</div></div>
+      <div style="background:var(--bg);border-radius:10px;padding:14px;margin-top:4px">
+        <div style="font-size:12px;font-weight:700;margin-bottom:8px">🏆 Eng yaxshi post</div>
+        <div style="font-size:13px;font-weight:600">30 kunda brand yasadik</div>
+        <div style="font-size:11px;color:var(--text2);margin:4px 0 8px">04 Iyn · Reels</div>
+        <div style="display:flex;gap:12px;font-size:12px">
+          <span>❤️ <b>2,180</b></span><span>💬 <b>142</b></span><span>🔖 <b>498</b></span><span style="color:var(--g);font-weight:700">ER: 12.8%</span>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function campaignsTab(){
+  return`
+  <div class="mstats">
+    <div class="mstat"><div class="mstat-v" style="color:var(--g)">5</div><div class="mstat-l">Faol kampaniyalar</div></div>
+    <div class="mstat"><div class="mstat-v" style="color:#5C6AC4">4.8%</div><div class="mstat-l">O'rtacha CTR</div></div>
+    <div class="mstat"><div class="mstat-v" style="color:#FFB830">$8,400</div><div class="mstat-l">Bu oy byudjet</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Kampaniyalar <button class="btn btn-g btn-sm" onclick="openModal('kampaniya')">+ Yangi</button></div>
+    <table>
+      <thead><tr><th>Kampaniya</th><th>Kanal</th><th>Byudjet</th><th>CTR</th><th>Holat</th></tr></thead>
+      <tbody>${campaigns.map(c=>`<tr>
+        <td style="font-weight:600">${c.name}</td><td>${c.kanal}</td>
+        <td style="font-weight:700;color:var(--g)">${c.budget}</td><td>${c.ctr}</td>
+        <td><span class="badge ${c.status==='Faol'?'bs':c.status==="To'xtatildi"?'bd':'bw'}">${c.status}</span></td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+function agSales(){
+  const pd={
+    'Lead':[{n:'HealthCo',s:'Sog\'liqni saqlash',v:'$3,200'},{n:'AutoParts UZ',s:'Avtomobil',v:'$2,100'},{n:'LuxuryHouse',s:'Ko\'chmas mulk',v:'$5,500'}],
+    'Muzokaralar':[{n:'MegaRetail',s:'E-commerce',v:'$12,000'},{n:'TelecomUZ',s:'Telekommunikatsiya',v:'$8,400'}],
+    'Taklif':[{n:'FinTechPay',s:'Moliya',v:'$6,800'},{n:'HotelGroup',s:'Mehmonxona',v:'$4,200'}],
+    'Yutildi ✓':[{n:'TechCorp',s:'IT',v:'$8,400/oy'},{n:'Goodland',s:'Savdo',v:'$5,200/oy'},{n:'StartupHub',s:'Startup',v:'$2,800/oy'}],
+  };
+  const cc={'Lead':'var(--text2)','Muzokaralar':'#FFB830','Taklif':'#5C6AC4','Yutildi ✓':'var(--g)'};
+  return`
+  <div class="mstats">
+    <div class="mstat"><div class="mstat-v" style="color:var(--g)">$48,250</div><div class="mstat-l">Bu oylik yutish</div></div>
+    <div class="mstat"><div class="mstat-v" style="color:#5C6AC4">22</div><div class="mstat-l">Faol lidlar</div></div>
+    <div class="mstat"><div class="mstat-v" style="color:#FFB830">73%</div><div class="mstat-l">Yutish foizi</div></div>
+  </div>
+  <div class="pipeline">
+    ${Object.entries(pd).map(([col,cards])=>`
+    <div class="pcol">
+      <div class="pcol-title" style="color:${cc[col]}">${col} <span style="background:${cc[col]};color:#fff;padding:1px 7px;border-radius:10px;font-size:11px">${cards.length}</span></div>
+      ${cards.map(c=>`<div class="pcard">
+        <div style="font-size:13px;font-weight:700;margin-bottom:2px">${c.n}</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:6px">${c.s}</div>
+        <div style="font-size:13px;font-weight:700;color:var(--g)">${c.v}</div>
+      </div>`).join('')}
+    </div>`).join('')}
+  </div>`;
+}
+
+function agHR(){
+  return`
+  <div class="mstats">
+    <div class="mstat"><div class="mstat-v" style="color:var(--g)">18</div><div class="mstat-l">Jami xodimlar</div></div>
+    <div class="mstat"><div class="mstat-v" style="color:#FFB830">3</div><div class="mstat-l">Ochiq vakansiyalar</div></div>
+    <div class="mstat"><div class="mstat-v" style="color:#5C6AC4">94%</div><div class="mstat-l">Davomat</div></div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button class="btn btn-g btn-sm" onclick="openModal('xodim')">+ Yangi xodim</button></div>
+  <div class="emp-grid">
+    ${employees.map(e=>`<div class="emp-card">
+      <div class="emp-av" style="background:${e.bg};color:${e.c}">${e.name[0]}</div>
+      <div>
+        <div style="font-size:13px;font-weight:700">${e.name}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">${e.role}</div>
+        <div style="margin-top:5px"><span class="badge bp" style="font-size:10px">${e.dept}</span></div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">Ish haqi jadvali — Iyun 2026 <button class="btn btn-g btn-sm" onclick="showToast('✅ To\'lov yuborildi!')">✓ To\'lash</button></div>
+    <table>
+      <thead><tr><th>Xodim</th><th>Lavozim</th><th>Asosiy</th><th>Bonus</th><th>Jami</th><th>Holat</th></tr></thead>
+      <tbody>
+        <tr><td>Bobur Aliyev</td><td>Marketing Manager</td><td>$1,800</td><td style="color:var(--g)">+$300</td><td><b>$2,100</b></td><td><span class="badge bw">Kutilmoqda</span></td></tr>
+        <tr><td>Sherzod Tursunov</td><td>Sales Manager</td><td>$1,500</td><td style="color:var(--g)">+$600</td><td><b>$2,100</b></td><td><span class="badge bw">Kutilmoqda</span></td></tr>
+        <tr><td>Dilnoza Rakhimova</td><td>Bosh Hisobchi</td><td>$1,600</td><td style="color:var(--g)">+$200</td><td><b>$1,800</b></td><td><span class="badge bw">Kutilmoqda</span></td></tr>
+        <tr><td style="color:var(--text2);font-style:italic" colspan="4">+ yana 15 xodim</td><td><b style="color:var(--g)">$22,450</b></td><td><span class="badge bw">Kutilmoqda</span></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function agFin(){
+  return`
+  <div class="mstats">
+    <div class="mstat"><div class="mstat-v" style="color:var(--g)">$48,250</div><div class="mstat-l">Bu oy daromad</div></div>
+    <div class="mstat"><div class="mstat-v" style="color:#D32F2F">$29,840</div><div class="mstat-l">Bu oy xarajat</div></div>
+    <div class="mstat"><div class="mstat-v" style="color:#5C6AC4">$18,410</div><div class="mstat-l">Sof foyda</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">2026 Moliyaviy ko'rsatkichlar</div>
+      <table>
+        <thead><tr><th>Oy</th><th>Daromad</th><th>Xarajat</th><th>Foyda</th></tr></thead>
+        <tbody>
+          ${[['Yanvar','$38,200','$24,100','$14,100'],['Fevral','$41,500','$25,800','$15,700'],['Mart','$36,900','$23,500','$13,400'],['Aprel','$44,800','$27,200','$17,600'],['May','$43,100','$26,900','$16,200'],['Iyun (hozir)','$48,250','$29,840','$18,410']].map(([m,d,x,f],i)=>`
+          <tr ${i===5?'style="background:#F0FBF5;font-weight:700"':''}>
+            <td>${m}</td><td style="color:var(--g)">${d}</td><td>${x}</td><td><b>${f}</b></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Xarajat tarkibi (Iyun)</div>
+      ${[['Ish haqi','$22,450','75%',75,'var(--g)'],['Marketing','$4,200','14%',14,'#E91E8C'],['Ofis & kommunal','$1,800','6%',6,'#FFB830'],['Dasturlar','$890','3%',3,'#5C6AC4'],['Boshqa','$500','2%',2,'var(--text2)']].map(([l,v,p,w,c])=>`
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="font-weight:600">${l}</span><span style="color:var(--text2)">${v} · ${p}</span></div>
+        <div class="pbar"><div class="pfill" style="width:${w}%;background:${c}"></div></div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function agTasks(){
+  const filt=taskFilter==='all'?tasks:tasks.filter(t=>t.status===taskFilter);
+  return`
+  <div class="card">
+    <div class="card-title">Barcha Vazifalar <button class="btn btn-g btn-sm" onclick="openModal('vazifa')">+ Yangi</button></div>
+    <div class="tabs">
+      ${[['all','Barchasi'],['pending','Kutilmoqda'],['inprogress','Jarayonda'],['done','Bajarildi']].map(([v,l])=>`
+      <button class="tab ${taskFilter===v?'active':''}" onclick="taskFilter='${v}';document.getElementById('main-content').innerHTML=agTasks()">${l}</button>`).join('')}
+    </div>
+    ${filt.map((t,i)=>`
+    <div class="tsk">
+      <div class="tsk-chk ${t.status==='done'?'done':''}" onclick="toggleTask(${tasks.indexOf(t)})">${t.status==='done'?'✓':''}</div>
+      <div style="flex:1">
+        <div class="tsk-txt ${t.status==='done'?'done':''}">${t.text}</div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <span class="badge ${t.dept==='Marketing'?'bp':t.dept==='Sotuv'?'bw':t.dept==='HR'?'b2':'bs'}" style="font-size:10px">${t.dept}</span>
+          <span style="font-size:11px;color:var(--text2)">📅 ${t.due} · 👤 ${t.ass}</span>
+        </div>
+      </div>
+      <span class="badge ${t.status==='done'?'bs':t.status==='inprogress'?'bp':'bw'}">${t.status==='done'?'Bajarildi':t.status==='inprogress'?'Jarayonda':'Kutilmoqda'}</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+function agClients(){
+  const portalClients=[
+    {key:'Goodland',name:'Goodland',icon:'🌿',color:'#5C6AC4',bg:'#EEF2FF',xizmat:'Kontent marketing',summa:'$5,200/oy',status:'Faol',lastSeen:'9 Iyn'},
+    {key:'TechCorp',name:'TechCorp LLC',icon:'💻',color:'#1A9F5A',bg:'#E8F7EF',xizmat:'SMM + Kontent',summa:'$8,400/oy',status:'Faol',lastSeen:'8 Iyn'},
+    {key:'StartupHub',name:'StartupHub',icon:'🚀',color:'#E91E8C',bg:'#FCE4F5',xizmat:'Brend strategiya',summa:'$2,800/oy',status:'Faol',lastSeen:'7 Iyn'},
+    {key:'FoodChain',name:'FoodChain UZ',icon:'🍔',color:'#FFB830',bg:'#FFF8E8',xizmat:'Reklama',summa:'$3,600/oy',status:'Tugayapti',lastSeen:'5 Iyn'},
+  ];
+  return`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div><div style="font-size:16px;font-weight:800">Mijoz Kabineti Portali</div><div style="font-size:13px;color:var(--text2);margin-top:2px">Mijoz kabinetiga kiring va holatini boshqaring</div></div>
+    <button class="btn btn-g" onclick="openModal('mijoz')">+ Yangi mijoz</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px">
+    ${portalClients.map(c=>`
+    <div style="background:var(--white);border-radius:18px;padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:0;border:2px solid ${c.status==='Faol'?'transparent':c.status==='Tugayapti'?'#FFE0B2':'var(--border)'};transition:all .2s;cursor:default">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+        <div style="width:54px;height:54px;border-radius:15px;background:${c.bg};display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">${c.icon}</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:800">${c.name}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px">${c.xizmat}</div>
+        </div>
+        <span class="badge ${c.status==='Faol'?'bs':'bw'}">${c.status}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+        <div style="background:var(--bg);border-radius:10px;padding:10px"><div style="font-size:10px;color:var(--text2);font-weight:600">OYLIK TO'LOV</div><div style="font-size:14px;font-weight:800;color:var(--g);margin-top:2px">${c.summa}</div></div>
+        <div style="background:var(--bg);border-radius:10px;padding:10px"><div style="font-size:10px;color:var(--text2);font-weight:600">SO'NGI KIRISH</div><div style="font-size:14px;font-weight:800;margin-top:2px">${c.lastSeen}</div></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="enterClientCabinet('${c.key}')" style="flex:1;padding:11px;border-radius:11px;border:none;background:${c.color};color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 12px ${c.color}40" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+          👁 Kabinetga kirish
+        </button>
+        <button onclick="showToast('📋 ${c.name} hisobotlari')" style="padding:11px 14px;border-radius:11px;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-size:16px;transition:all .2s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">📊</button>
+        <button onclick="showToast('✉️ ${c.name}ga xabar yuborildi')" style="padding:11px 14px;border-radius:11px;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-size:16px;transition:all .2s" onmouseover="this.style.background='var(--bg)'" onmouseout="this.style.background='transparent'">✉️</button>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">Barcha mijozlar ro'yxati <span class="card-title-sub">${clients.length} ta mijoz</span></div>
+    <table>
+      <thead><tr><th>Mijoz</th><th>Soha</th><th>Xizmat</th><th>Summa</th><th>Holat</th><th>Mas'ul</th><th>Kabinet</th></tr></thead>
+      <tbody>${clients.map(c=>`<tr>
+        <td style="font-weight:600">${c.name}</td><td>${c.soha}</td><td style="font-size:12px">${c.xizmat}</td>
+        <td style="font-weight:700;color:var(--g)">${c.summa}</td>
+        <td><span class="badge ${c.status==='Faol'?'bs':c.status==='Muzokaralar'?'bw':'bd'}">${c.status}</span></td>
+        <td>${c.mas}</td>
+        <td>${clientProfiles[c.name.split(' ')[0]]?`<button class="btn btn-g btn-sm" onclick="enterClientCabinet('${c.name.split(' ')[0]}')">👁 Kirish</button>`:'<span style="color:var(--text2);font-size:11px">Portal yo\'q</span>'}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+function agReports(){
+  return`
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Umumiy samaradorlik</div>
+      ${[['Marketing maqsadlari',82,'var(--g)'],['Sotuv maqsadlari',73,'#FFB830'],['Xodim samaradorligi',88,'#5C6AC4'],['Moliyaviy maqsad',96,'var(--g)']].map(([l,v,c])=>`
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600">${l}</span><span style="font-weight:800;color:${c}">${v}%</span></div>
+        <div class="pbar"><div class="pfill" style="width:${v}%;background:${c}"></div></div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Top xodimlar (Iyun)</div>
+      <table>
+        <thead><tr><th>#</th><th>Xodim</th><th>Vazifa</th><th>Ball</th></tr></thead>
+        <tbody>
+          <tr><td>🥇</td><td>Sherzod Tursunov</td><td>24</td><td><span class="badge bs">98</span></td></tr>
+          <tr><td>🥈</td><td>Bobur Aliyev</td><td>19</td><td><span class="badge bs">91</span></td></tr>
+          <tr><td>🥉</td><td>Dilnoza Rakhimova</td><td>17</td><td><span class="badge bp">87</span></td></tr>
+          <tr><td>4</td><td>Aziza Karimova</td><td>15</td><td><span class="badge bp">82</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Hisobot eksport</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${[['💰 Moliya (Excel)','Moliya'],['👥 HR (Excel)','HR'],['📣 Marketing (PDF)','Marketing'],['💼 Sotuv (PDF)','Sotuv']].map(([l,t])=>`
+      <button class="btn btn-g" onclick="showToast('${t} hisoboti eksport qilinmoqda...')">${l}</button>`).join('')}
+      <button class="btn btn-out" onclick="showToast('Umumiy hisobot tayyorlanmoqda...')">📋 Umumiy</button>
+    </div>
+  </div>`;
+}
+
+// ===== BAJARILGAN ISHLAR =====
+let bTab='custdev';
+function agBajarilgan(){
+  return`
+  <div class="atabs">
+    <button class="atab ${bTab==='custdev'?'active':''}" onclick="bTab='custdev';document.getElementById('main-content').innerHTML=agBajarilgan()">🎤 CustDev</button>
+    <button class="atab ${bTab==='cjm'?'active':''}" onclick="bTab='cjm';document.getElementById('main-content').innerHTML=agBajarilgan()">🗺 CJM</button>
+    <button class="atab ${bTab==='4p'?'active':''}" onclick="bTab='4p';document.getElementById('main-content').innerHTML=agBajarilgan()">📦 4P/SWOT</button>
+    <button class="atab ${bTab==='market'?'active':''}" onclick="bTab='market';document.getElementById('main-content').innerHTML=agBajarilgan()">📊 Bozor Tahlili</button>
+  </div>
+  ${bTab==='custdev'?bCustDev():''}
+  ${bTab==='cjm'?bCJM():''}
+  ${bTab==='4p'?b4PSWOT():''}
+  ${bTab==='market'?bMarket():''}
+  `;
+}
+
+function bCustDev(){
+  return`
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-icon" style="background:#E8F7EF">🎤</div><div class="kpi-label">O'tkazilgan suhbatlar</div><div class="kpi-value">24</div><div class="kpi-change up"><span class="chip">↑ 8</span> bu oyda</div></div>
+    <div class="kpi"><div class="kpi-icon" style="background:#EEF2FF">👥</div><div class="kpi-label">Respondentlar</div><div class="kpi-value">24</div><div class="kpi-change up"><span class="chip">3</span> segment</div></div>
+    <div class="kpi"><div class="kpi-icon" style="background:#FFF8E8">💡</div><div class="kpi-label">Aniqlangan og'riqlar</div><div class="kpi-value">11</div><div class="kpi-change up"><span class="chip">5</span> kritik</div></div>
+    <div class="kpi"><div class="kpi-icon" style="background:#FCE4F5">✅</div><div class="kpi-label">Tasdiqlangan gipotezalar</div><div class="kpi-value">7/9</div><div class="kpi-change up"><span class="chip">78%</span> to'g'ri</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Suhbat natijalari <button class="btn btn-g btn-sm" onclick="showToast('Yangi CustDev qo\'shildi')">+ Yangi</button></div>
+      <table>
+        <thead><tr><th>Respondent</th><th>Segment</th><th>Asosiy og'riq</th><th>Holat</th><th>Sana</th></tr></thead>
+        <tbody>
+          ${[
+            ['Davron, 34','B2B Kichik biznes','Reklama samaradorligi past','bs','28 May'],
+            ['Zulfiya, 28','B2C Onlayn savdo','Kontent yaratish qiyin','bs','30 May'],
+            ['Jasur, 41','B2B O\'rta biznes','ROI o\'lchash muammosi','bs','02 Iyn'],
+            ['Mohira, 32','B2C Xizmat ko\'rsatish','Brendni tanitmay olish','bs','04 Iyn'],
+            ['Timur, 39','B2B Yirik biznes','Marketing jamoasi yo\'q','bw','06 Iyn'],
+            ['Sarvinoz, 26','B2C Kontent kreator','Reklama byudjeti chekl.','bw','07 Iyn'],
+            ['Behruz, 45','B2B Franchise','Izchil kontent yo\'q','bw','08 Iyn'],
+          ].map(([n,s,p,b,d])=>`<tr><td style="font-weight:600">${n}</td><td>${s}</td><td style="font-size:12px">${p}</td><td><span class="badge ${b}" style="font-size:10px">${b==='bs'?'Tahlil qilindi':'Kutilmoqda'}</span></td><td>${d}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Asosiy og'riqlar xaritasi</div>
+      ${[
+        ['Reklama samaradorligi past','var(--g)',72,8],
+        ['Kontent yaratish qiyin','#E91E8C',58,6],
+        ['ROI o\'lchash muammosi','#FFB830',54,5],
+        ['Marketing jamoasi yo\'q','#5C6AC4',46,4],
+        ['Brendni tanitmay olish','#29B6F6',42,4],
+        ['Izchil kontent yo\'q','var(--text2)',35,3],
+      ].map(([l,c,w,n])=>`
+      <div class="rbar-row">
+        <div class="rbar-lbl" style="width:180px;font-size:11px">${l}</div>
+        <div class="rbar-track"><div class="rbar-fill" style="width:${w}%;background:${c}"></div></div>
+        <div class="rbar-val" style="color:${c}">${n}x</div>
+      </div>`).join('')}
+      <div style="background:var(--g3);border-radius:10px;padding:12px;margin-top:12px">
+        <div style="font-size:12px;font-weight:700;color:var(--g);margin-bottom:6px">💡 Asosiy xulosa</div>
+        <div style="font-size:12px;line-height:1.7;color:var(--text2)">Mijozlarning <b style="color:var(--text)">71%</b> reklama natijalarini o'lchay olmaslik muammosiga duch kelmoqda. Bu agentligimiz uchun asosiy <b style="color:var(--g)">imkoniyat</b> hisoblanadi.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Gipotezalar validatsiyasi</div>
+    <table>
+      <thead><tr><th>Gipoteza</th><th>Kutilgan</th><th>Tasdiqlangan</th><th>Natija</th></tr></thead>
+      <tbody>
+        ${[
+          ['Kichik biznes reklama agentligi xizmatiga muhtoj','Sohaga yangi kirmaydi','Bozorni bilmaydi, qo\'rqadi','bs','✓ Tasdiqlandi'],
+          ['ROI hisobotlari mijozlarga muhim','Juda muhim','Hal qiluvchi qaror omili','bs','✓ Tasdiqlandi'],
+          ['Narx asosiy to\'siq','1-o\'rin','3-o\'rin (ishonch 1-o\'rin)','bw','⚠ Qisman'],
+          ['Ijtimoiy isbotlar samarali','Muhim','Eng muhim mezon','bs','✓ Tasdiqlandi'],
+          ['Ayliqlik tarif afzal','Ko\'pchilik ishlaydi','50/50 yarim ochiq','bw','⚠ Qisman'],
+        ].map(([h,k,t,b,n])=>`<tr><td style="font-weight:600;font-size:12px">${h}</td><td style="font-size:12px;color:var(--text2)">${k}</td><td style="font-size:12px">${t}</td><td><span class="badge ${b}" style="font-size:10px">${n}</span></td></tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function bCJM(){
+  const stages=[
+    {name:'Xabardorlik',icon:'👁',color:'#5C6AC4',bg:'#EEF2FF',actions:'Ijtimoiy tarmoqlar, do\'stlar tavsiyasi, Google qidiruvi',thoughts:'"Menga marketing yordami kerakmi?"',emotions:'😐 Neytral',painpoints:'Agentliklar haqida ma\'lumot topish qiyin',opps:'SEO va ijtimoiy tarmoq faolligi'},
+    {name:'Qiziqish',icon:'🔍',color:'#FFB830',bg:'#FFF8E8',actions:'Veb-sayt ko\'rish, portfolio tahlili, narxlar qidirish',thoughts:'"Bu agentlik menga mos kelarmikan?"',emotions:'🤔 Qiziquvchan',painpoints:'Narxlar yashirin, portfolio kam',opps:'Ochiq narxlar, case study'},
+    {name:'Ko\'rib chiqish',icon:'⚖️',color:'#E91E8C',bg:'#FCE4F5',actions:'Raqobatchilarni taqqoslash, konsultatsiya so\'rash',thoughts:'"Qaysi agentlik yaxshiroq?"',emotions:'😟 Tashvishli',painpoints:'Farqni tushunish qiyin, ko\'p variant',opps:'Bepul audit, taqqoslash jadvali'},
+    {name:'Qaror',icon:'✅',color:'var(--g)',bg:'#E8F7EF',actions:'Aloqaga chiqish, narx muhokamasi, shartnoma',thoughts:'"Ularga ishona olamanmi?"',emotions:'😊 Umidli',painpoints:'Shartnoma shartlari murakkab',opps:'Sodda onboarding, kafolat'},
+    {name:'Hamkorlik',icon:'🤝',color:'#1A9F5A',bg:'#D0F0E0',actions:'Loyiha ishlari, hisobotlar, muntazam muloqot',thoughts:'"Pul to\'g\'ri sarflanyaptimi?"',emotions:'😀 Mamnun',painpoints:'Hisobot tushunarsiz, aloqa sekin',opps:'Dashboard, haftalik qo\'ng\'iroq'},
+  ];
+  return`
+  <div style="overflow-x:auto;margin-bottom:18px">
+    <div style="display:flex;gap:0;min-width:900px">
+      ${stages.map((s,i)=>`
+      <div style="flex:1;background:${s.bg};border-radius:${i===0?'14px 0 0 14px':i===stages.length-1?'0 14px 14px 0':'0'};padding:18px;border-right:${i<stages.length-1?'2px solid #fff':'none'}">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+          <div style="width:36px;height:36px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px">${s.icon}</div>
+          <div><div style="font-size:13px;font-weight:800;color:${s.color}">${s.name}</div><div style="font-size:10px;color:var(--text2);margin-top:1px">Bosqich ${i+1}/5</div></div>
+        </div>
+        <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">HARAKATLAR</div>
+        <div style="font-size:11px;line-height:1.6;margin-bottom:10px">${s.actions}</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">FIKRLAR</div>
+        <div style="font-size:11px;font-style:italic;background:#fff;border-radius:7px;padding:7px;margin-bottom:10px">${s.thoughts}</div>
+        <div style="font-size:11px;margin-bottom:8px">${s.emotions}</div>
+        <div style="font-size:11px;font-weight:700;color:#D32F2F;margin-bottom:4px">⚠ OG'RIQ</div>
+        <div style="font-size:11px;color:#D32F2F;margin-bottom:8px">${s.painpoints}</div>
+        <div style="font-size:11px;font-weight:700;color:${s.color};margin-bottom:4px">💡 IMKONIYAT</div>
+        <div style="font-size:11px;color:${s.color}">${s.opps}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Eng muhim og'riq nuqtalari</div>
+      ${[['Ko\'rib chiqish bosqichi','Raqobatchilar orasida farq ko\'rinmaydi','#E91E8C'],['Qaror bosqichi','Shartnoma va narx murakkab','#FFB830'],['Hamkorlik bosqichi','Hisobot tushunarsiz','#5C6AC4']].map(([s,p,c])=>`
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:8px;border-left:3px solid ${c}">
+        <div style="font-size:20px">⚠️</div>
+        <div><div style="font-size:12px;font-weight:700;color:${c}">${s}</div><div style="font-size:12px;margin-top:3px">${p}</div></div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Imkoniyatlar va yechimlar</div>
+      ${[['Ko\'proq case study va portfolio','Qiziqish bosqichi','var(--g)'],['Bepul marketing audit taklifi','Ko\'rib chiqish bosqichi','var(--g)'],['Mijoz dashboard (real-time)','Hamkorlik bosqichi','#5C6AC4'],['Sodda, shaffof narxlar','Qaror bosqichi','#FFB830']].map(([a,s,c])=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg);border-radius:10px;margin-bottom:7px">
+        <div style="width:8px;height:8px;border-radius:50%;background:${c};flex-shrink:0"></div>
+        <div style="flex:1;font-size:12px;font-weight:600">${a}</div>
+        <span style="font-size:10px;color:${c}">${s}</span>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function b4PSWOT(){
+  return`
+  <div class="g2">
+    <div class="card" style="border-top:3px solid var(--g)">
+      <div class="card-title">📦 4P Tahlili — U-Mark Marketing</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        ${[
+          ['var(--g)','#E8F7EF','📦 MAHSULOT (Product)','SMM boshqaruv, kontent marketing, reklama boshqaruvi, brend strategiya, SEO/SEM, email marketing'],
+          ['#5C6AC4','#EEF2FF','💵 NARX (Price)','$800–$15,000/oy. Paketlar: Starter ($800), Pro ($2,500), Enterprise (individual). ROI kafolati'],
+          ['📍 JOY (Place)','#FFF8E8','#FFB830','Onlayn (veb-sayt, ijtimoiy tarmoqlar), offline (uchrashuvlar, taqdimotlar), Toshkent asosiy'],
+          ['📣 TARG\'IBOT (Promotion)','#FCE4F5','#E91E8C','Case study, word-of-mouth, LinkedIn, Instagram, podcast, bepul audit, blog kontent'],
+        ].map((x,i)=>{
+          const [a,b,c,d]=i===2?[x[2],x[1],x[0],x[3]]:[x[0],x[1],x[2],x[3]];
+          return`<div style="background:${b};border-radius:12px;padding:16px"><div style="font-size:13px;font-weight:800;color:${a};margin-bottom:8px">${c}</div><div style="font-size:12px;line-height:1.7">${d}</div></div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="card" style="border-top:3px solid #5C6AC4">
+      <div class="card-title">⚖️ SWOT Tahlili</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="background:#E8F7EF;border-radius:12px;padding:14px">
+          <div style="font-size:12px;font-weight:800;color:var(--g);margin-bottom:8px">💪 KUCHLI TOMONLAR</div>
+          ${['Tajribali jamoa (3+ yil)','Kompleks xizmatlar paketi','Tezkor hisobot tizimi','Mahalliy bozor bilimlari'].map(x=>`<div style="font-size:11px;display:flex;gap:6px;margin-bottom:5px"><span style="color:var(--g)">✓</span>${x}</div>`).join('')}
+        </div>
+        <div style="background:#EEF2FF;border-radius:12px;padding:14px">
+          <div style="font-size:12px;font-weight:800;color:#5C6AC4;margin-bottom:8px">🎯 IMKONIYATLAR</div>
+          ${['Raqamli iqtisodiyot o\'sishi','B2B segment kengayishi','Yangi platformalar (TikTok)','Mintaqaviy ekspansiya'].map(x=>`<div style="font-size:11px;display:flex;gap:6px;margin-bottom:5px"><span style="color:#5C6AC4">→</span>${x}</div>`).join('')}
+        </div>
+        <div style="background:#FFF8E8;border-radius:12px;padding:14px">
+          <div style="font-size:12px;font-weight:800;color:#B8860B;margin-bottom:8px">⚠️ ZAIF TOMONLAR</div>
+          ${['Brend tanilganligi past','Xodimlar fluktuatsiyasi','Jarayon avtomatlashuvi kam','Portfolio diversifikatsiya'].map(x=>`<div style="font-size:11px;display:flex;gap:6px;margin-bottom:5px"><span style="color:#B8860B">!</span>${x}</div>`).join('')}
+        </div>
+        <div style="background:#FFF0F0;border-radius:12px;padding:14px">
+          <div style="font-size:12px;font-weight:800;color:#D32F2F;margin-bottom:8px">🔴 TAHDIDLAR</div>
+          ${['Raqobat kuchayishi','Mijoz byudjetlari qisqarishi','Platforma algoritm o\'zgarishi','Yangi texnologiyalar (AI)'].map(x=>`<div style="font-size:11px;display:flex;gap:6px;margin-bottom:5px"><span style="color:#D32F2F">✕</span>${x}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Strategik yo'nalishlar (SWOT × 4P)</div>
+    <table>
+      <thead><tr><th>Strategiya</th><th>Asosi</th><th>4P elementi</th><th>Ustuvorlik</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:600">ROI dashboard ishlab chiqish</td><td>Kuchli jamoa + Raqamli o'sish</td><td>Mahsulot</td><td><span class="badge bs">Yuqori</span></td></tr>
+        <tr><td style="font-weight:600">B2B paketi yaratish</td><td>Kompleks xizmat + B2B segment</td><td>Narx + Mahsulot</td><td><span class="badge bs">Yuqori</span></td></tr>
+        <tr><td style="font-weight:600">Case study kampaniyasi</td><td>Past brend + Ijtimoiy isbotlar</td><td>Targ'ibot</td><td><span class="badge bw">O'rta</span></td></tr>
+        <tr><td style="font-weight:600">Jarayon avtomatlashuvi</td><td>Zaif jarayon + AI tehnikalar</td><td>Mahsulot</td><td><span class="badge bp">Rejalashtirildi</span></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function bMarket(){
+  return`
+  <div class="mstats">
+    <div class="mstat"><div class="mstat-v" style="color:var(--g)">$4.2M</div><div class="mstat-l">UZ digital marketing bozori</div></div>
+    <div class="mstat"><div class="mstat-v" style="color:#5C6AC4">38%</div><div class="mstat-l">Yillik o'sish sur'ati</div></div>
+    <div class="mstat"><div class="mstat-v" style="color:#FFB830">~2.4%</div><div class="mstat-l">Bozordagi ulushimiz</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Bozor segmentatsiyasi</div>
+      ${[['Kichik biznes (1–50 xodim)','42%','var(--g)',42],['O\'rta biznes (51–200 xodim)','31%','#5C6AC4',31],['Yirik korporatsiyalar','18%','#FFB830',18],['Start-up va startaplar','9%','#E91E8C',9]].map(([l,p,c,w])=>`
+      <div style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span style="font-weight:600">${l}</span><span style="font-weight:800;color:${c}">${p}</span></div>
+        <div class="pbar"><div class="pfill" style="width:${w}%;background:${c}"></div></div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Raqobatchillar tahlili</div>
+      <table>
+        <thead><tr><th>Agentlik</th><th>Kuchli tomon</th><th>Narx</th><th>Zaiflik</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:700">Rival 1</td><td>Katta jamoa</td><td style="color:#D32F2F">$$$</td><td style="font-size:11px;color:var(--text2)">Sekin javob</td></tr>
+          <tr><td style="font-weight:700">Rival 2</td><td>Ijodiy kontent</td><td style="color:#FFB830">$$</td><td style="font-size:11px;color:var(--text2)">Analytics zaif</td></tr>
+          <tr><td style="font-weight:700">Rival 3</td><td>Narx past</td><td style="color:var(--g)">$</td><td style="font-size:11px;color:var(--text2)">Sifat past</td></tr>
+          <tr style="background:#F0FBF5"><td style="font-weight:800;color:var(--g)">U-Mark ✓</td><td>Kompleks+ROI</td><td style="color:#5C6AC4">$$</td><td style="font-size:11px;color:var(--text2)">Brend kichik</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">O'sish tendentsiyalari (2024–2026)</div>
+      <div class="chart-wrap">
+        ${[['2024Q3',30,20],['2024Q4',38,25],['2025Q1',45,32],['2025Q2',52,38],['2025Q3',61,44],['2025Q4',70,50],['2026Q1',82,57],['2026Q2',90,62]].map(([l,a,b])=>`
+        <div class="cbar-g">
+          <div class="cbar" style="height:${a}%;background:var(--g);opacity:.85"></div>
+          <div class="cbar" style="height:${b}%;background:#5C6AC4;opacity:.8"></div>
+        </div>`).join('')}
+      </div>
+      <div class="clabels">${['24Q3','24Q4','25Q1','25Q2','25Q3','25Q4','26Q1','26Q2'].map(l=>`<div class="clabel">${l}</div>`).join('')}</div>
+      <div style="display:flex;gap:16px;margin-top:10px">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px"><div style="width:10px;height:10px;background:var(--g);border-radius:3px"></div><span style="color:var(--text2)">Bozor o'sishi</span></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px"><div style="width:10px;height:10px;background:#5C6AC4;border-radius:3px"></div><span style="color:var(--text2)">Biznes o'sishi</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Xizmatlar bo'yicha talab</div>
+      ${[['📱 SMM boshqaruv','Eng yuqori talab','var(--g)',88],['🎬 Video kontent','Tez o\'sayapti','#E91E8C',76],['💰 Pullik reklama','Barqaror talab','#5C6AC4',65],['🎨 Brend dizayn','O\'rta talab','#FFB830',52],['📧 Email marketing','Past talab','var(--text2)',38]].map(([s,t,c,w])=>`
+      <div class="rbar-row">
+        <div class="rbar-lbl" style="width:150px;font-size:11px">${s}</div>
+        <div class="rbar-track"><div class="rbar-fill" style="width:${w}%;background:${c}"></div></div>
+        <div style="width:60px;font-size:10px;color:${c};text-align:right">${t}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ===== CLIENT PAGES =====
+function getClientPage(p){
+  switch(p){
+    case 'cl-dashboard':return clDash();
+    case 'cl-projects':return clProjects();
+    case 'cl-reports':return clReports();
+    case 'cl-finance':return clFin();
+    case 'cl-files':return clFiles();
+    default:return '';
+  }
+}
+function clDash(){
+  return`
+  <div class="cl-header">
+    <div class="cl-logo-box">🌿</div>
+    <div>
+      <div style="font-size:22px;font-weight:800">Goodland</div>
+      <div style="font-size:13px;opacity:.8;margin-top:3px">U-Mark Marketing bilan hamkorlik · Boshlanish: 15 Aprel 2026</div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <span style="background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700">Faol mijoz</span>
+        <span style="background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700">Kontent marketing</span>
+      </div>
+    </div>
+    <div style="margin-left:auto;text-align:right;opacity:.9">
+      <div style="font-size:12px;opacity:.7">Mas'ul menejer</div>
+      <div style="font-size:15px;font-weight:700">Bobur Aliyev</div>
+      <div style="font-size:12px;opacity:.7;margin-top:2px">📞 +998 90 123 45 67</div>
+    </div>
+  </div>
+  <div class="cl-kpi">
+    <div class="ckpi"><div class="ckpi-v" style="color:var(--g)">5.2%</div><div class="ckpi-l">O'rtacha CTR</div></div>
+    <div class="ckpi"><div class="ckpi-v" style="color:#5C6AC4">18,400</div><div class="ckpi-l">Bu oy ko'rishlar</div></div>
+    <div class="ckpi"><div class="ckpi-v" style="color:#FFB830">+1,240</div><div class="ckpi-l">Yangi followers</div></div>
+    <div class="ckpi"><div class="ckpi-v" style="color:#E91E8C">3</div><div class="ckpi-l">Faol loyihalar</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Loyihalar holati</div>
+      ${[['📱 Instagram SMM','Oylik 20 post · Stories · Reels',75,'var(--g)','Faol','bs'],['📝 Kontent rejasi','Iyul uchun kontent strategiyasi',40,'#5C6AC4','Jarayonda','bp'],['🎨 Brend kit yangilash','Logo variantlari · Rang palitasi',15,'#FFB830','Kutilmoqda','bw']].map(([t,s,w,c,st,b])=>`
+      <div style="margin-bottom:18px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+          <div><div style="font-size:13px;font-weight:700">${t}</div><div style="font-size:11px;color:var(--text2);margin-top:2px">${s}</div></div>
+          <span class="badge ${b}">${st}</span>
+        </div>
+        <div class="pbar"><div class="pfill" style="width:${w}%;background:${c}"></div></div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px">${w}% bajarildi</div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">So'nggi yangiliklar</div>
+      <div class="tl">
+        ${[['var(--g)','Iyun 1-hafta hisoboti yuborildi','Bugun, 10:00'],['#5C6AC4','Instagram Reels — 4,200 ko\'rish','8 Iyn'],['#FFB830','Iyul kontent rejasi muhokamasiga taklif','7 Iyn'],['#E91E8C','May oylik hisobot tasdiqlandi','5 Iyn']].map(([c,t,d])=>`
+        <div class="tl-item">
+          <div class="tl-dot" style="background:${c}"></div>
+          <div class="tl-text">${t}</div>
+          <div class="tl-time">${d}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function clProjects(){
+  return`<div class="card">
+    <div class="card-title">Loyihalar</div>
+    <table>
+      <thead><tr><th>Loyiha</th><th>Turi</th><th>Muddat</th><th>Bajarilish</th><th>Holat</th></tr></thead>
+      <tbody>
+        ${[['Instagram SMM boshqaruv','Social Media','Oylik',75,'var(--g)','bs','Faol'],['Iyul kontent strategiyasi','Kontent','20.06.2026',40,'#5C6AC4','bp','Jarayonda'],['Brend kit yangilash','Dizayn','30.06.2026',15,'#FFB830','bw','Kutilmoqda'],['May oylik hisobot','Hisobot','05.06.2026',100,'var(--g)','bs','Tugadi ✓']].map(([n,t,d,w,c,b,s])=>`
+        <tr>
+          <td style="font-weight:700">${n}</td><td>${t}</td><td>${d}</td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div class="pbar" style="width:80px"><div class="pfill" style="width:${w}%;background:${c}"></div></div><span style="font-size:12px;font-weight:700">${w}%</span></div></td>
+          <td><span class="badge ${b}">${s}</span></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+function clReports(){
+  return`
+  <div class="cl-kpi" style="grid-template-columns:repeat(3,1fr)">
+    <div class="ckpi"><div class="ckpi-v" style="color:var(--g)">18,400</div><div class="ckpi-l">Bu oy Reach</div></div>
+    <div class="ckpi"><div class="ckpi-v" style="color:#5C6AC4">5.2%</div><div class="ckpi-l">O'rtacha CTR</div></div>
+    <div class="ckpi"><div class="ckpi-v" style="color:#FFB830">+1,240</div><div class="ckpi-l">Yangi followers</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Oylik hisobotlar <button class="btn btn-out btn-sm" onclick="showToast('Hisobot yuklab olinmoqda...')">⬇️ Yuklab olish</button></div>
+    <table>
+      <thead><tr><th>Sana</th><th>Kontent</th><th>Ko'rishlar</th><th>Engagement</th><th>CTR</th><th>Natija</th></tr></thead>
+      <tbody>
+        ${[['01 Iyn','Post',2840,'4.8%','3.2%','bs','A\'lo'],['03 Iyn','Reels',4200,'8.1%','5.4%','bs','A\'lo'],['05 Iyn','Stories',1650,'6.2%','7.1%','bs','Yaxshi'],['07 Iyn','Post',2100,'3.9%','2.8%','bw','O\'rtacha'],['08 Iyn','Reels',3800,'7.4%','4.9%','bs','A\'lo']].map(([d,t,v,e,c,b,n])=>`
+        <tr><td>${d}</td><td><span class="badge ${t==='Reels'?'b2':'bp'}" style="font-size:10px">${t}</span></td><td>${v.toLocaleString()}</td><td>${e}</td><td>${c}</td><td><span class="badge ${b}">${n}</span></td></tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+function clFin(){
+  return`
+  <div class="card" style="border-left:4px solid var(--g)">
+    <div class="card-title">Shartnoma ma'lumotlari</div>
+    <div class="g2">
+      <div>
+        <table>${[['Shartnoma #','#SH-2026-002'],['Xizmat turi','Kontent marketing'],['Boshlanish','15 Aprel 2026'],['Tugash','14 Oktyabr 2026'],['Muddat','6 oy']].map(([l,v])=>`<tr><td style="color:var(--text2);font-size:12px;padding:9px 0">${l}</td><td style="font-weight:700">${v}</td></tr>`).join('')}</table>
+      </div>
+      <div>
+        <table>${[['Oylik to\'lov','$5,200','var(--g)'],['Jami shartnoma','$31,200','var(--text)'],['To\'langan','$15,600','var(--g)'],['Qolgan','$15,600','#FFB830']].map(([l,v,c])=>`<tr><td style="color:var(--text2);font-size:12px;padding:9px 0">${l}</td><td style="font-weight:800;font-size:${l==='Oylik to\'lov'?18:14}px;color:${c}">${v}</td></tr>`).join('')}</table>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">To'lov tarixi</div>
+    <table>
+      <thead><tr><th>Sana</th><th>Davr</th><th>Summa</th><th>Usul</th><th>Holat</th></tr></thead>
+      <tbody>
+        <tr><td>01.06.2026</td><td>Iyun 2026</td><td style="font-weight:700;color:var(--g)">$5,200</td><td>Bank o'tkazmasi</td><td><span class="badge bs">To'landi ✓</span></td></tr>
+        <tr><td>01.05.2026</td><td>May 2026</td><td style="font-weight:700;color:var(--g)">$5,200</td><td>Bank o'tkazmasi</td><td><span class="badge bs">To'landi ✓</span></td></tr>
+        <tr><td>01.04.2026</td><td>Aprel 2026</td><td style="font-weight:700;color:var(--g)">$5,200</td><td>Bank o'tkazmasi</td><td><span class="badge bs">To'landi ✓</span></td></tr>
+        <tr style="background:#FFFBF0"><td>01.07.2026</td><td>Iyul 2026</td><td style="font-weight:700;color:#FFB830">$5,200</td><td>—</td><td><span class="badge bw">Kutilmoqda</span></td></tr>
+      </tbody>
+    </table>
+  </div>`;
+}
+function clFiles(){
+  return`<div class="card">
+    <div class="card-title">Fayllar va materiallar</div>
+    ${[['📊','#FFF8E8','Iyun 2026 — Haftalik hisobot','PDF · 2.4 MB · 9 Iyn 2026'],['📊','#FFF8E8','May 2026 — Oylik hisobot','PDF · 3.1 MB · 5 Iyn 2026'],['🎨','#EEF2FF','Instagram post dizaynlar (Iyun)','ZIP · 18.6 MB · 7 Iyn 2026'],['🎨','#EEF2FF','Brend kit v1.2','PDF · 5.8 MB · 28 May 2026'],['📋','#FFF8E8','Iyul kontent rejasi (Draft)','DOCX · 0.8 MB · 8 Iyn 2026'],['📈','#E8F7EF','May statistika — Excel','XLSX · 1.2 MB · 5 Iyn 2026'],['🎬','#EEF2FF','Reels video materiallar','ZIP · 42 MB · 6 Iyn 2026']].map(([ico,bg,name,meta])=>`
+    <div class="fitem">
+      <div class="ficon" style="background:${bg}">${ico}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:700">${name}</div><div style="font-size:11px;color:var(--text2);margin-top:2px">${meta}</div></div>
+      <button class="btn btn-out btn-sm" onclick="showToast('⬇️ ${name} yuklab olinmoqda...')">⬇️</button>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ===== MODAL =====
+const mforms={
+  kampaniya:`<div class="fg"><label class="fl">Kampaniya nomi</label><input class="fi" placeholder="Masalan: Yoz aksiyasi 2026"></div><div class="fg"><label class="fl">Kanal</label><select class="fi"><option>Instagram</option><option>LinkedIn</option><option>Google Ads</option><option>YouTube</option><option>Email</option><option>Telegram</option></select></div><div class="fg"><label class="fl">Byudjet ($)</label><input class="fi" type="number" placeholder="2000"></div><div class="fg"><label class="fl">Mas'ul</label><select class="fi"><option>Bobur Aliyev</option><option>Aziza Karimova</option><option>Jahongir Toshmatov</option></select></div>`,
+  mijoz:`<div class="fg"><label class="fl">Mijoz nomi</label><input class="fi" placeholder="Kompaniya nomi"></div><div class="fg"><label class="fl">Xizmat turi</label><select class="fi"><option>SMM boshqaruv</option><option>Kontent marketing</option><option>Reklama boshqaruv</option><option>Brend strategiya</option></select></div><div class="fg"><label class="fl">Oylik summa ($)</label><input class="fi" type="number" placeholder="3000"></div>`,
+  xodim:`<div class="fg"><label class="fl">F.I.Sh.</label><input class="fi" placeholder="To'liq ismi"></div><div class="fg"><label class="fl">Lavozim</label><input class="fi" placeholder="Masalan: SMM Mutaxassisi"></div><div class="fg"><label class="fl">Bo'lim</label><select class="fi"><option>Marketing</option><option>Sotuv</option><option>HR</option><option>Moliya</option></select></div><div class="fg"><label class="fl">Maosh ($)</label><input class="fi" type="number" placeholder="1200"></div>`,
+  vazifa:`<div class="fg"><label class="fl">Vazifa</label><input class="fi" placeholder="Vazifa tavsifi"></div><div class="fg"><label class="fl">Bo'lim</label><select class="fi"><option>Marketing</option><option>Sotuv</option><option>HR</option><option>Moliya</option></select></div><div class="fg"><label class="fl">Mas'ul</label><select class="fi"><option>Bobur Aliyev</option><option>Sherzod Tursunov</option><option>Malika Saidova</option><option>Dilnoza Rakhimova</option></select></div><div class="fg"><label class="fl">Muddat</label><input class="fi" type="date" value="2026-06-15"></div>`,
+};
+const mtitles={kampaniya:'📣 Yangi Kampaniya',mijoz:'🤝 Yangi Mijoz',xodim:'👤 Yangi Xodim',vazifa:'✅ Yangi Vazifa'};
+function openModal(t='vazifa'){
+  document.getElementById('mtitle').textContent=mtitles[t]||'Yangi qo\'shish';
+  document.getElementById('mbody').innerHTML=(mforms[t]||'')+`<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px"><button class="btn btn-out" onclick="closeModal()">Bekor qilish</button><button class="btn btn-g" onclick="closeModal();showToast('✅ Muvaffaqiyatli saqlandi!')">Saqlash ✓</button></div>`;
+  document.getElementById('moverlay').classList.add('open');
+}
+function closeModal(){document.getElementById('moverlay').classList.remove('open')}
+
+// ===== UTILS =====
+function toggleTask(i){tasks[i].status=tasks[i].status==='done'?'pending':'done';document.getElementById('main-content').innerHTML=agTasks();}
+function setMktTab(t){mktTab=t;document.getElementById('main-content').innerHTML=agMkt();}
+function changeFbDate(dir){const ds=Object.keys(adsData.facebook);const idx=ds.indexOf(fbDate);const ni=Math.max(0,Math.min(ds.length-1,idx+dir));fbDate=ds[ni];document.getElementById('main-content').innerHTML=agMkt();}
+function changeTgDate(dir){const ds=Object.keys(adsData.telegram);const idx=ds.indexOf(tgDate);const ni=Math.max(0,Math.min(ds.length-1,idx+dir));tgDate=ds[ni];document.getElementById('main-content').innerHTML=agMkt();}
+function showToast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3000);}
+</script>
+</body>
+</html>
